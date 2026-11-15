@@ -350,6 +350,10 @@ body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-h
   #print-area{position:absolute!important;left:0!important;top:0!important;right:auto!important;width:100%!important;background:#fff!important;color:#000!important;padding:20px!important;font-family:'Cairo',sans-serif!important;direction:rtl!important;visibility:visible!important;}
 }
 #print-area{position:absolute;left:-9999px;top:-9999px;visibility:hidden}
+.ai-chip{background:var(--surface2);border:1px solid var(--border2);color:var(--text2);font-family:'Cairo',sans-serif;font-size:.7rem;font-weight:700;padding:.35rem .65rem;border-radius:20px;cursor:pointer;transition:all .15s}
+.ai-chip:hover{border-color:var(--gold);color:var(--gold)}
+.ai-msg-user{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(212,168,67,.2);padding:.55rem .85rem;border-radius:14px 14px 0 14px;margin-bottom:.5rem;margin-right:auto;margin-left:20%;max-width:80%;font-size:.83rem;font-weight:600}
+.ai-msg-bot{background:var(--surface);color:var(--text);border:1px solid var(--border);padding:.7rem .9rem;border-radius:14px 14px 14px 0;margin-bottom:.5rem;margin-right:20%;font-size:.85rem;line-height:1.6}
 ::-webkit-scrollbar{width:3px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
@@ -428,6 +432,11 @@ body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-h
       </div>
 <div class="total-ico">💰</div>
     </div>
+    <button onclick="openAIAssistant()" style="width:100%;background:linear-gradient(135deg,#1a2440,#2a3550);border:1px solid rgba(212,168,67,.3);border-radius:14px;padding:.85rem;font-family:'Cairo',sans-serif;font-size:.88rem;font-weight:700;color:var(--gold);cursor:pointer;margin-bottom:.65rem;display:flex;align-items:center;justify-content:center;gap:.5rem;box-shadow:0 4px 12px rgba(0,0,0,.2);position:relative;overflow:hidden">
+      <span style="font-size:1.3rem">🤖</span>
+      <span>اسأل المساعد الذكي</span>
+      <span style="position:absolute;top:0;right:0;background:var(--gold);color:#000;font-size:.55rem;padding:.1rem .4rem;border-radius:0 0 0 8px;font-weight:800">جديد</span>
+    </button>
     <button onclick="exportMonthReport()" style="width:100%;background:linear-gradient(135deg,var(--gold3),var(--gold2));border:none;border-radius:12px;padding:.85rem;font-family:'Cairo',sans-serif;font-size:.9rem;font-weight:700;color:#000;cursor:pointer;margin-bottom:.85rem;display:flex;align-items:center;justify-content:center;gap:.4rem;box-shadow:0 4px 12px rgba(212,168,67,.25)">
       <span style="font-size:1.1rem">📄</span>
       <span>تصدير التقرير الشهري كـ PDF</span>
@@ -545,8 +554,10 @@ body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-h
   <div class="page" id="page-daydetail">
     <div class="dd-topbar">
       <button class="dd-back" onclick="closeDayDetail()">←</button>
-      <div style="flex:1"><div class="dd-page-title" id="ddp-title">تفاصيل اليوم</div><div class="dd-page-sub" id="ddp-sub"></div></div>
-      <button id="dd-add-btn" onclick="toggleDayAddMenu()" style="background:linear-gradient(135deg,var(--gold3),var(--gold2));border:none;color:#000;font-weight:700;font-size:.78rem;padding:.45rem .85rem;border-radius:10px;cursor:pointer;font-family:'Cairo',sans-serif;display:flex;align-items:center;gap:.3rem">+ إضافة</button>
+      <button onclick="navigateDay(-1)" title="اليوم السابق" style="background:var(--surface2);border:1px solid var(--border2);color:var(--gold);width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0">▶</button>
+      <div style="flex:1;text-align:center"><div class="dd-page-title" id="ddp-title">تفاصيل اليوم</div><div class="dd-page-sub" id="ddp-sub"></div></div>
+      <button onclick="navigateDay(1)" title="اليوم التالي" style="background:var(--surface2);border:1px solid var(--border2);color:var(--gold);width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0">◀</button>
+      <button id="dd-add-btn" onclick="toggleDayAddMenu()" style="background:linear-gradient(135deg,var(--gold3),var(--gold2));border:none;color:#000;font-weight:700;font-size:.78rem;padding:.45rem .85rem;border-radius:10px;cursor:pointer;font-family:'Cairo',sans-serif;display:flex;align-items:center;gap:.3rem;flex-shrink:0">+ إضافة</button>
     </div>
     <!-- Quick Add Menu -->
     <div id="dd-add-menu" style="display:none;background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:.65rem;margin:.5rem .85rem 0;box-shadow:0 8px 24px rgba(0,0,0,.4)">
@@ -593,24 +604,36 @@ body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-h
       </div>
     </div>
     <div style="padding:.85rem .85rem 0">
-      <!-- Stats -->
-      <div style="background:linear-gradient(135deg,#0f1830,#1a2440,#0f1830);border:1px solid var(--border2);border-radius:18px;padding:1.1rem;margin-bottom:.85rem">
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;text-align:center">
-          <div style="background:rgba(255,255,255,.03);border-radius:10px;padding:.65rem .3rem">
-            <div style="font-family:'Readex Pro',sans-serif;font-size:1.1rem;font-weight:700;color:var(--gold)" id="wd-salary">0</div>
-            <div style="font-size:.62rem;color:var(--text2);margin-top:.15rem">الراتب اليومي ₪</div>
+
+      <!-- بطاقات الإحصائيات -->
+      <div style="background:linear-gradient(135deg,#0f1830,#1a2440,#0f1830);border:1px solid var(--border2);border-radius:18px;padding:1rem;margin-bottom:.85rem">
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;margin-bottom:.5rem">
+          <div style="background:rgba(212,168,67,.08);border:1px solid rgba(212,168,67,.15);border-radius:10px;padding:.7rem .3rem;text-align:center">
+            <div style="font-family:Readex Pro,sans-serif;font-size:1.1rem;font-weight:700;color:var(--gold)" id="wd-salary">0</div>
+            <div style="font-size:.6rem;color:var(--text2);margin-top:.15rem">الراتب اليومي ₪</div>
           </div>
-          <div style="background:rgba(255,255,255,.03);border-radius:10px;padding:.65rem .3rem">
-            <div style="font-family:'Readex Pro',sans-serif;font-size:1.1rem;font-weight:700;color:var(--red2)" id="wd-total-adv">0</div>
-            <div style="font-size:.62rem;color:var(--text2);margin-top:.15rem">إجمالي السلف ₪</div>
+          <div style="background:rgba(29,184,122,.08);border:1px solid rgba(29,184,122,.15);border-radius:10px;padding:.7rem .3rem;text-align:center">
+            <div style="font-family:Readex Pro,sans-serif;font-size:1.1rem;font-weight:700;color:var(--green2)" id="wd-days">0</div>
+            <div style="font-size:.6rem;color:var(--text2);margin-top:.15rem">📅 يوم دوام</div>
           </div>
-          <div style="background:rgba(255,255,255,.03);border-radius:10px;padding:.65rem .3rem">
-            <div style="font-family:'Readex Pro',sans-serif;font-size:1.1rem;font-weight:700" id="wd-net">0</div>
-            <div style="font-size:.62rem;color:var(--text2);margin-top:.15rem">المتبقي ₪</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem">
+          <div style="background:rgba(255,255,255,.03);border-radius:10px;padding:.6rem .3rem;text-align:center">
+            <div style="font-family:Readex Pro,sans-serif;font-size:.95rem;font-weight:700;color:var(--blue2)" id="wd-earned">0</div>
+            <div style="font-size:.55rem;color:var(--text2);margin-top:.1rem">المستحق ₪</div>
+          </div>
+          <div style="background:rgba(255,255,255,.03);border-radius:10px;padding:.6rem .3rem;text-align:center">
+            <div style="font-family:Readex Pro,sans-serif;font-size:.95rem;font-weight:700;color:var(--red2)" id="wd-total-adv">0</div>
+            <div style="font-size:.55rem;color:var(--text2);margin-top:.1rem">السلف ₪</div>
+          </div>
+          <div style="background:rgba(255,255,255,.03);border-radius:10px;padding:.6rem .3rem;text-align:center">
+            <div style="font-family:Readex Pro,sans-serif;font-size:.95rem;font-weight:700" id="wd-net">0</div>
+            <div style="font-size:.55rem;color:var(--text2);margin-top:.1rem">المتبقي ₪</div>
           </div>
         </div>
       </div>
-      <!-- Month selector -->
+
+      <!-- التنقل بين الأشهر -->
       <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:.6rem 1rem;margin-bottom:.85rem">
         <button class="month-nav" onclick="wdPrevMonth()">◀</button>
         <div style="text-align:center">
@@ -618,7 +641,15 @@ body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-h
         </div>
         <button class="month-nav" onclick="wdNextMonth()">▶</button>
       </div>
-      <!-- Advances list -->
+
+      <!-- أيام الدوام -->
+      <div class="sec-hdr">
+        <span class="sec-title">📅 أيام الدوام</span>
+        <span style="background:var(--green-dim);color:var(--green2);font-size:.68rem;font-weight:700;padding:.18rem .55rem;border-radius:8px" id="wd-att-count">0 يوم</span>
+      </div>
+      <div id="wd-attendance-list" style="margin-bottom:1rem"></div>
+
+      <!-- السلف -->
       <div class="sec-hdr">
         <span class="sec-title">💵 سجل السلف</span>
         <span style="background:var(--red-dim);color:var(--red2);font-size:.68rem;font-weight:700;padding:.18rem .55rem;border-radius:8px" id="wd-adv-count">0 سلفة</span>
@@ -849,6 +880,50 @@ body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-h
     <div class="fr">
       <button class="btn btn-ghost" onclick="closeModal('m-day-note')">إلغاء</button>
       <button class="btn btn-gold" onclick="saveDayNote()">✅ حفظ</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- المساعد الذكي -->
+<div class="modal-overlay" id="m-ai">
+  <div class="modal" style="max-height:88vh;display:flex;flex-direction:column;padding:1rem">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.85rem">
+      <div style="width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,var(--gold3),var(--gold2));display:flex;align-items:center;justify-content:center;font-size:1.3rem">🤖</div>
+      <div>
+        <div style="font-family:'Readex Pro',sans-serif;font-size:1rem;font-weight:700;color:var(--gold)">المساعد الذكي</div>
+        <div style="font-size:.7rem;color:var(--text2)">اسألني عن أي شيء في بياناتك</div>
+      </div>
+      <button onclick="closeModal('m-ai')" style="margin-right:auto;background:var(--surface2);border:none;color:var(--text2);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:1rem">✕</button>
+    </div>
+
+    <!-- Quick questions chips -->
+    <div style="margin-bottom:.85rem">
+      <div style="font-size:.7rem;color:var(--text2);font-weight:600;margin-bottom:.45rem">💡 أسئلة شائعة:</div>
+      <div style="display:flex;flex-wrap:wrap;gap:.35rem">
+        <button onclick="askAI('كم صرفت على الوقود هذا الشهر؟')" class="ai-chip">⛽ الوقود الشهر</button>
+        <button onclick="askAI('وين راح أكتر مصروف؟')" class="ai-chip">📊 أكتر مصروف</button>
+        <button onclick="askAI('كم إجمالي السلف؟')" class="ai-chip">💵 إجمالي السلف</button>
+        <button onclick="askAI('كم نقلة عملنا الشهر؟')" class="ai-chip">🚛 النقلات</button>
+        <button onclick="askAI('كم تكلفة الصيانة؟')" class="ai-chip">🔩 الصيانة</button>
+        <button onclick="askAI('كم عامل عندي؟')" class="ai-chip">👷 العمال</button>
+        <button onclick="askAI('كم اشتغل أحمد هذا الشهر؟')" class="ai-chip">📅 أيام عامل</button>
+        <button onclick="askAI('ملخص الشهر')" class="ai-chip">📋 ملخص شامل</button>
+      </div>
+    </div>
+
+    <!-- Chat area -->
+    <div id="ai-chat" style="flex:1;background:var(--bg3);border-radius:14px;padding:.85rem;overflow-y:auto;min-height:280px;max-height:380px;margin-bottom:.65rem">
+      <div style="text-align:center;color:var(--text2);font-size:.85rem;padding:1rem">
+        👋 أهلاً! اسألني أي سؤال عن البيانات
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div style="display:flex;gap:.5rem">
+      <input class="fi" id="ai-input" placeholder="اكتب سؤالك..." style="flex:1" onkeydown="if(event.key==='Enter')askAI(this.value)"/>
+      <button onclick="askAI(document.getElementById('ai-input').value)" style="background:linear-gradient(135deg,var(--gold3),var(--gold2));border:none;border-radius:10px;padding:0 1.25rem;font-family:'Cairo',sans-serif;font-weight:700;color:#000;cursor:pointer">➤</button>
     </div>
   </div>
 </div>
@@ -1363,10 +1438,11 @@ async function addAdvance(){
   if(!CU.canEdit){showToast('❌ ليس لديك صلاحية','error');return;}
   const w=document.getElementById('aw').value,a=+document.getElementById('aa').value,n=document.getElementById('an').value;
   if(!w||!a){showToast('❌ أكمل البيانات','error');return;}
-  const d={workerName:w,amount:a,note:n,date:window._addingToDate||today()};
+  const _opDate=window._addingToDate||today();const d={workerName:w,amount:a,note:n,date:_opDate};
   if(FBReady)await fbAdd('advances',d);else{d.id=Date.now()+'';advances[d.id]=d;saveL('a',advances);renderAll();}
   document.getElementById('aa').value='';document.getElementById('an').value='';
   closeModal('m-adv');showToast('✅ تم تسجيل السلفة','success');
+  if(_opDate!==today())setTimeout(()=>showDayDetail(_opDate),400);
 }
 
 function selFuel(t){document.getElementById('ft').value=t;document.getElementById('fpb').classList.toggle('active',t==='بنزين');document.getElementById('fdb').classList.toggle('active',t==='سولار');document.getElementById('fob').classList.toggle('active',t==='زيت');}
@@ -1374,19 +1450,21 @@ async function addFuel(){
   if(!CU.canEdit){showToast('❌ ليس لديك صلاحية','error');return;}
   const t=document.getElementById('ft').value,l=+document.getElementById('fl').value,c=+document.getElementById('fc').value,m=document.getElementById('fm').value;
   if(!l){showToast('❌ أدخل الكمية','error');return;}
-  const d={type:t,liters:l,cost:c,machine:m,date:window._addingToDate||today()};
+  const _opDate=window._addingToDate||today();const d={type:t,liters:l,cost:c,machine:m,date:_opDate};
   if(FBReady)await fbAdd('fuel',d);else{d.id=Date.now()+'';fuel[d.id]=d;saveL('f',fuel);renderAll();}
   document.getElementById('fl').value='';document.getElementById('fc').value='';document.getElementById('fm').value='';
   closeModal('m-fuel');showToast('✅ تم تسجيل الوقود','success');
+  if(_opDate!==today())setTimeout(()=>showDayDetail(_opDate),400);
 }
 
 async function addTrip(){
   if(!CU.canEdit){showToast('❌ ليس لديك صلاحية','error');return;}
   const m=document.getElementById('tm').value,n=+document.getElementById('tn').value||1,c=+document.getElementById('tc').value,r=document.getElementById('tr').value,no=document.getElementById('tno').value;
-  const d={material:m,count:n,cost:c,route:r,note:no,date:window._addingToDate||today()};
+  const _opDate=window._addingToDate||today();const d={material:m,count:n,cost:c,route:r,note:no,date:_opDate};
   if(FBReady)await fbAdd('trips',d);else{d.id=Date.now()+'';trips[d.id]=d;saveL('t',trips);renderAll();}
   document.getElementById('tn').value='1';document.getElementById('tc').value='';document.getElementById('tr').value='';document.getElementById('tno').value='';
   closeModal('m-trip');showToast('✅ تم تسجيل النقلة','success');
+  if(_opDate!==today())setTimeout(()=>showDayDetail(_opDate),400);
 }
 
 function toggleMat(btn,mat){btn.classList.toggle('sel');if(btn.classList.contains('sel'))selMats[mat]=0;else delete selMats[mat];renderMatInputs();}
@@ -1400,11 +1478,12 @@ async function addCrusher(){
   const name=document.getElementById('crn').value.trim(),cost=+document.getElementById('crc').value,note=document.getElementById('crno').value;
   if(!name){showToast('❌ أدخل اسم الكسارة','error');return;}
   const mats={};Object.keys(selMats).forEach(m=>{const i=document.getElementById('mq-'+m);if(i)mats[m]=+i.value||0;});
-  const d={name,materials:mats,cost,note,date:window._addingToDate||today()};
+  const _opDate=window._addingToDate||today();const d={name,materials:mats,cost,note,date:_opDate};
   if(FBReady)await fbAdd('crushers',d);else{d.id=Date.now()+'';crushers[d.id]=d;saveL('cr',crushers);renderAll();}
   document.getElementById('crn').value='';document.getElementById('crc').value='';document.getElementById('crno').value='';
   selMats={};document.querySelectorAll('.mat-chip').forEach(c=>c.classList.remove('sel'));document.getElementById('mat-qty-inputs').innerHTML='';
   closeModal('m-crusher');showToast('✅ تم تسجيل الكسارة','success');
+  if(_opDate!==today())setTimeout(()=>showDayDetail(_opDate),400);
 }
 
 async function addRental(){
@@ -1419,7 +1498,7 @@ async function addRental(){
   if(!name){showToast('❌ أدخل اسم المعدة','error');return;}
   const manualTotal=+document.getElementById('rn-total').value;
   const total=manualTotal||(daily*days)||0;
-  const d={name,owner,start,end,daily,days,total,note,date:window._addingToDate||today()};
+  const _opDate=window._addingToDate||today();const d={name,owner,start,end,daily,days,total,note,date:_opDate};
   if(FBReady)await fbAdd('rentals',d);else{d.id=Date.now()+'';rentals[d.id]=d;saveL('r',rentals);renderAll();}
   ['rn-name','rn-owner','rn-start','rn-end','rn-daily','rn-days','rn-total','rn-note'].forEach(id=>{document.getElementById(id).value='';});
   closeModal('m-rental');showToast('✅ تم تسجيل المعدة','success');
@@ -1448,7 +1527,7 @@ async function addReceipt(){
   const date=document.getElementById('rc-date').value||today();
   const note=document.getElementById('rc-note').value.trim();
   if(!name){showToast('❌ أدخل اسم القطعة','error');return;}
-  const d={name,qty,date:window._addingToDate||date,note};
+  const _opDate=window._addingToDate||date;const d={name,qty,date:_opDate,note};
   if(FBReady)await fbAdd('receipts',d);
   else{d.id=Date.now()+'';receipts[d.id]=d;saveL('rc',receipts);renderAll();}
   ['rc-name','rc-qty','rc-note'].forEach(id=>{
@@ -1458,6 +1537,7 @@ async function addReceipt(){
   document.getElementById('rc-date').value='';
   closeModal('m-receipt');
   showToast('✅ تم تسجيل الاستلام','success');
+  if(_opDate!==today())setTimeout(()=>showDayDetail(_opDate),400);
 }
 
 async function addPurchase(){
@@ -1471,7 +1551,7 @@ async function addPurchase(){
   const note=document.getElementById('pu-note').value.trim();
   if(!name){showToast('❌ أدخل اسم القطعة','error');return;}
   if(!cost){showToast('❌ أدخل السعر','error');return;}
-  const d={name,type,qty,cost,supplier,invoiceNo,note,date:window._addingToDate||today()};
+  const _opDate=window._addingToDate||today();const d={name,type,qty,cost,supplier,invoiceNo,note,date:_opDate};
   if(FBReady)await fbAdd('purchases',d);
   else{d.id=Date.now()+'';purchases[d.id]=d;saveL('p',purchases);renderAll();}
   ['pu-name','pu-qty','pu-cost','pu-supplier','pu-invoice','pu-note'].forEach(id=>{
@@ -1481,6 +1561,7 @@ async function addPurchase(){
   selPurchType(document.getElementById('ptyp-1'),'قطع غيار معدات');
   closeModal('m-purchase');
   showToast('✅ تم تسجيل الشراء','success');
+  if(_opDate!==today())setTimeout(()=>showDayDetail(_opDate),400);
 }
 
 function selPurchType(btn,type){
@@ -1498,11 +1579,11 @@ async function addMaintenance(){
   const cost=+document.getElementById('mn-cost').value;
   const parts=document.getElementById('mn-parts').value.trim();
   if(!equip){showToast('❌ أدخل اسم المعدة','error');return;}
-  const d={equip,type,desc,shop,cost,parts,date:window._addingToDate||today()};
+  const _opDate=window._addingToDate||today();const d={equip,type,desc,shop,cost,parts,date:_opDate};
   if(FBReady)await fbAdd('maintenance',d);
   else{d.id=Date.now()+'';maintenance[d.id]=d;saveL('m',maintenance);renderAll();}
   ['mn-equip','mn-desc','mn-shop','mn-cost','mn-parts'].forEach(id=>{document.getElementById(id).value='';});
-  closeModal('m-maint');showToast('✅ تم تسجيل الصيانة','success');
+  closeModal('m-maint');showToast('✅ تم تسجيل الصيانة','success');if(_opDate!==today())setTimeout(()=>showDayDetail(_opDate),400);
 }
 
 // ── DELETE ──
@@ -1898,6 +1979,15 @@ function openAttendanceForDate(ds){
   openModal('m-attendance');
 }
 
+// ── NAVIGATE BETWEEN DAYS ──
+function navigateDay(direction){
+  const cur=window._currentViewDate||today();
+  const d=new Date(cur+'T12:00:00');
+  d.setDate(d.getDate()+direction);
+  const newDate=d.toISOString().split('T')[0];
+  showDayDetail(newDate);
+}
+
 // ── QUICK ADD FOR SPECIFIC DAY ──
 function quickAddForDay(modalId){
   if(!CU.canEdit){showToast('❌ ليس لديك صلاحية','error');return;}
@@ -2057,6 +2147,209 @@ closeDayDetail=function(){
   selectedDate=null;
   return _origCloseDayDetail();
 };
+
+// ── AI ASSISTANT ──
+function openAIAssistant(){
+  document.getElementById('ai-chat').innerHTML='<div style="text-align:center;color:var(--text2);font-size:.85rem;padding:1rem">👋 أهلاً! اسألني أي سؤال عن البيانات</div>';
+  document.getElementById('ai-input').value='';
+  openModal('m-ai');
+}
+
+function askAI(question){
+  if(!question||!question.trim()) return;
+  question=question.trim();
+
+  // Add user message
+  const chat=document.getElementById('ai-chat');
+  // Clear welcome message
+  if(chat.children.length===1&&chat.children[0].textContent.includes('أهلاً')){
+    chat.innerHTML='';
+  }
+  chat.innerHTML+='<div class="ai-msg-user">'+question+'</div>';
+
+  // Process and get answer
+  setTimeout(()=>{
+    const answer=processAIQuestion(question);
+    chat.innerHTML+='<div class="ai-msg-bot">'+answer+'</div>';
+    chat.scrollTop=chat.scrollHeight;
+  },300);
+
+  document.getElementById('ai-input').value='';
+  chat.scrollTop=chat.scrollHeight;
+}
+
+function processAIQuestion(q){
+  q=q.toLowerCase().replace(/[؟?.,!]/g,'').trim();
+  const y=viewYear, m=viewMonth;
+  const monthName=AR_MONTHS[m]+' '+y;
+
+  // Get month data
+  const mAdv=monthItems(advances,y,m);
+  const mFuel=monthItems(fuel,y,m);
+  const mTrips=monthItems(trips,y,m);
+  const mCrush=monthItems(crushers,y,m);
+  const mRent=monthItems(rentals,y,m);
+  const mMaint=monthItems(maintenance,y,m);
+  const mPurch=monthItems(purchases,y,m);
+  const mAtt=oa(attendance).filter(a=>a.date&&a.date.startsWith(monthStr(y,m)));
+
+  const tAdv=mAdv.reduce((s,x)=>s+(+x.amount||0),0);
+  const tFuel=mFuel.reduce((s,x)=>s+(+x.cost||0),0);
+  const tFuelL=mFuel.reduce((s,x)=>s+(+x.liters||0),0);
+  const tTrips=mTrips.reduce((s,x)=>s+(+x.cost||0),0);
+  const tTripsCnt=mTrips.reduce((s,x)=>s+(+x.count||1),0);
+  const tCrush=mCrush.reduce((s,x)=>s+(+x.cost||0),0);
+  const tRent=mRent.reduce((s,x)=>s+(+x.total||(+x.daily*(+x.days||0))||0),0);
+  const tMaint=mMaint.reduce((s,x)=>s+(+x.cost||0),0);
+  const tPurch=mPurch.reduce((s,x)=>s+(+x.cost||0),0);
+  const total=tAdv+tFuel+tTrips+tCrush+tRent+tMaint+tPurch;
+
+  // === Pattern matching ===
+
+  // Fuel questions
+  if(q.match(/(وقود|بنزين|سولار|ديزل|محروق)/)){
+    if(q.match(/(كم|اجمالي|مجموع)/)){
+      return '<b>⛽ تكلفة الوقود في '+monthName+':</b><br>💰 <b style="color:var(--blue2);font-size:1.1rem">'+num(tFuel)+' ₪</b><br>📊 الكمية: '+tFuelL+' لتر<br>📝 عدد العمليات: '+mFuel.length;
+    }
+    if(q.match(/(لتر|كمية)/)){
+      return '⛽ تم استهلاك <b style="color:var(--blue2);font-size:1.1rem">'+tFuelL+' لتر</b> هذا الشهر<br>بتكلفة '+num(tFuel)+' ₪';
+    }
+  }
+
+  // Advances questions
+  if(q.match(/(سلف|سلفة|سلفه)/)){
+    if(q.match(/(كم|اجمالي|مجموع)/)){
+      const workerNames=[...new Set(mAdv.map(a=>a.workerName))];
+      return '<b>💵 السلف في '+monthName+':</b><br>💰 الإجمالي: <b style="color:var(--gold);font-size:1.1rem">'+num(tAdv)+' ₪</b><br>📊 عدد السلف: '+mAdv.length+'<br>👷 عدد العمال: '+workerNames.length;
+    }
+    // Specific worker
+    const workerArr=oa(workers);
+    for(const w of workerArr){
+      if(q.includes(w.name.toLowerCase())){
+        const workerAdv=mAdv.filter(a=>a.workerName===w.name);
+        const workerTotal=workerAdv.reduce((s,a)=>s+(+a.amount||0),0);
+        return '<b>💵 سلف '+w.name+':</b><br>💰 الإجمالي: <b style="color:var(--gold);font-size:1.1rem">'+num(workerTotal)+' ₪</b><br>📊 عدد السلف: '+workerAdv.length;
+      }
+    }
+  }
+
+  // Most/biggest expense
+  if(q.match(/(اكتر|اكبر|اعلى|اين|وين|اوكا|أكثر).*(مصروف|مصاريف|مبلغ|قسم|بند)/)||q.match(/(مصروف|مصاريف).*(اكتر|اكبر|اعلى)/)){
+    const cats=[
+      {name:'السلف',val:tAdv,ico:'💵'},
+      {name:'الوقود',val:tFuel,ico:'⛽'},
+      {name:'النقلات',val:tTrips,ico:'🚛'},
+      {name:'الكسارات',val:tCrush,ico:'🪨'},
+      {name:'المعدات المستأجرة',val:tRent,ico:'🚜'},
+      {name:'الصيانة',val:tMaint,ico:'🔩'},
+      {name:'المشتريات',val:tPurch,ico:'🛒'},
+    ];
+    cats.sort((a,b)=>b.val-a.val);
+    if(cats[0].val===0) return '📊 لا توجد مصروفات مسجلة في '+monthName;
+    let answer='<b>📊 ترتيب المصروفات في '+monthName+':</b><br><br>';
+    cats.forEach((c,i)=>{
+      if(c.val>0){
+        const pct=Math.round((c.val/total)*100);
+        answer+=(i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.')+' '+c.ico+' <b>'+c.name+'</b>: <b style="color:var(--gold)">'+num(c.val)+' ₪</b> ('+pct+'%)<br>';
+      }
+    });
+    return answer;
+  }
+
+  // Trips
+  if(q.match(/(نقل|نقلات|نقلة|تريل)/)){
+    return '<b>🚛 النقلات في '+monthName+':</b><br>📊 العدد: <b style="color:var(--green2);font-size:1.1rem">'+tTripsCnt+' نقلة</b><br>💰 التكلفة: '+num(tTrips)+' ₪<br>📝 عدد العمليات: '+mTrips.length;
+  }
+
+  // Crushers
+  if(q.match(/(كسار|كسارة)/)){
+    return '<b>🪨 الكسارات في '+monthName+':</b><br>💰 التكلفة: <b style="color:var(--orange2);font-size:1.1rem">'+num(tCrush)+' ₪</b><br>📊 عدد الطلبات: '+mCrush.length;
+  }
+
+  // Rentals
+  if(q.match(/(معدات|معدة|استئجار|ايجار|تأجير)/)){
+    return '<b>🚜 المعدات المستأجرة في '+monthName+':</b><br>💰 التكلفة: <b style="color:var(--purple2);font-size:1.1rem">'+num(tRent)+' ₪</b><br>📊 عدد المعدات: '+mRent.length;
+  }
+
+  // Maintenance
+  if(q.match(/(صيانة|تصليح|اصلاح)/)){
+    return '<b>🔩 الصيانة في '+monthName+':</b><br>💰 التكلفة: <b style="color:#1dd4c8;font-size:1.1rem">'+num(tMaint)+' ₪</b><br>📊 عدد عمليات الصيانة: '+mMaint.length;
+  }
+
+  // Purchases
+  if(q.match(/(شراء|مشتريات|قطع غيار)/)){
+    return '<b>🛒 المشتريات في '+monthName+':</b><br>💰 التكلفة: <b style="color:var(--green2);font-size:1.1rem">'+num(tPurch)+' ₪</b><br>📊 عدد عمليات الشراء: '+mPurch.length;
+  }
+
+  // Workers count
+  if(q.match(/(عمال|عامل).*(عند|كم|عدد)/)||q.match(/(كم).*(عامل|عمال)/)){
+    const workerArr=oa(workers);
+    let answer='<b>👷 العمال:</b><br>📊 العدد الإجمالي: <b style="color:var(--gold);font-size:1.1rem">'+workerArr.length+' عامل</b>';
+    if(workerArr.length){
+      answer+='<br><br><b>القائمة:</b><br>';
+      workerArr.forEach((w,i)=>{answer+=(i+1)+'. '+w.name+' ('+(w.role||'عامل')+')<br>';});
+    }
+    return answer;
+  }
+
+  // Worker attendance days
+  if(q.match(/(اشتغل|اشتغلت|دوام|حضر|حاضر).*(يوم|ايام)/)||q.match(/(كم).*(يوم|ايام)/)){
+    const workerArr=oa(workers);
+    for(const w of workerArr){
+      if(q.includes(w.name.toLowerCase())){
+        const days=mAtt.filter(a=>a.workers&&a.workers.includes(w.name)).length;
+        const salary=+w.dailySalary||0;
+        const earned=days*salary;
+        const workerAdv=mAdv.filter(a=>a.workerName===w.name);
+        const workerAdvTotal=workerAdv.reduce((s,a)=>s+(+a.amount||0),0);
+        const net=earned-workerAdvTotal;
+        return '<b>👷 '+w.name+' في '+monthName+':</b><br>📅 أيام الدوام: <b style="color:var(--green2);font-size:1.1rem">'+days+' يوم</b><br>💼 المستحق: '+num(earned)+' ₪<br>💵 السلف: '+num(workerAdvTotal)+' ₪<br>✓ المتبقي: <b style="color:'+(net>=0?'var(--green2)':'var(--red2)')+'">'+num(net)+' ₪</b>';
+      }
+    }
+    // Show all workers attendance
+    if(workerArr.length){
+      let answer='<b>📅 أيام الدوام في '+monthName+':</b><br><br>';
+      workerArr.forEach(w=>{
+        const days=mAtt.filter(a=>a.workers&&a.workers.includes(w.name)).length;
+        answer+='👷 <b>'+w.name+'</b>: <b style="color:var(--green2)">'+days+' يوم</b><br>';
+      });
+      return answer;
+    }
+  }
+
+  // Total / summary
+  if(q.match(/(ملخص|اجمالي|مجموع|كم).*(شهر|الكل|كله|عام)/)||q==='ملخص الشهر'||q.match(/(صرفت|صرف|تكلف)/)){
+    return '<b>📋 ملخص '+monthName+':</b><br><br>'+
+      '💰 <b>إجمالي المصروفات: <span style="color:var(--gold);font-size:1.1rem">'+num(total)+' ₪</span></b><br><br>'+
+      '💵 السلف: '+num(tAdv)+' ₪<br>'+
+      '⛽ الوقود: '+num(tFuel)+' ₪ ('+tFuelL+' لتر)<br>'+
+      '🚛 النقلات: '+num(tTrips)+' ₪ ('+tTripsCnt+' نقلة)<br>'+
+      '🪨 الكسارات: '+num(tCrush)+' ₪<br>'+
+      '🚜 المعدات: '+num(tRent)+' ₪<br>'+
+      '🔩 الصيانة: '+num(tMaint)+' ₪<br>'+
+      '🛒 المشتريات: '+num(tPurch)+' ₪<br><br>'+
+      '📊 عدد العمليات: '+(mAdv.length+mFuel.length+mTrips.length+mCrush.length+mRent.length+mMaint.length+mPurch.length);
+  }
+
+  // Today
+  if(q.match(/(اليوم|اليوم)/)){
+    const todayStr=today();
+    const dAdv=oa(advances).filter(x=>itemDate(x)===todayStr);
+    const dFuel=oa(fuel).filter(x=>itemDate(x)===todayStr);
+    const dTrips=oa(trips).filter(x=>itemDate(x)===todayStr);
+    const dayCost=dAdv.reduce((s,x)=>s+(+x.amount||0),0)+dFuel.reduce((s,x)=>s+(+x.cost||0),0)+dTrips.reduce((s,x)=>s+(+x.cost||0),0);
+    const opsToday=dAdv.length+dFuel.length+dTrips.length;
+    return '<b>📅 اليوم:</b><br>💰 المصروفات: <b style="color:var(--gold);font-size:1.1rem">'+num(dayCost)+' ₪</b><br>📊 عدد العمليات: '+opsToday;
+  }
+
+  // Default: didn't understand
+  return '🤔 معذرة، ما فهمت سؤالك. جرّب:<br><br>'+
+    '• كم صرفت على الوقود؟<br>'+
+    '• وين راح أكتر مصروف؟<br>'+
+    '• كم نقلة عملنا الشهر؟<br>'+
+    '• كم اشتغل [اسم العامل]؟<br>'+
+    '• ملخص الشهر';
+}
 
 // ── DAY NOTES ──
 function openDayNote(ds){
@@ -2220,7 +2513,7 @@ function switchPage(p,btn){
   if(p==='dash')renderDashboard();
   if(p==='users')renderUsersList();
 }
-function openModal(id){if(id==='m-adv')fillW();if(id==='m-receipt'){document.getElementById('rc-date').value=today();};document.getElementById(id).classList.add('open');}
+function openModal(id){if(id==='m-adv')fillW();if(id==='m-receipt'&&!window._addingToDate){document.getElementById('rc-date').value=today();};document.getElementById(id).classList.add('open');}
 function closeModal(id){document.getElementById(id).classList.remove('open');if(['m-adv','m-fuel','m-trip','m-crusher','m-rental','m-maint','m-purchase','m-receipt'].includes(id))window._addingToDate=null;}
 document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
 function showToast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className='show '+type;setTimeout(()=>t.className='',2500);}
@@ -2332,47 +2625,76 @@ function renderWorkerDetail(){
   const ms=monthStr(wdYear,wdMonth);
   document.getElementById('wd-month-label').textContent=AR_MONTHS[wdMonth]+' '+wdYear;
 
-  // All advances for this worker
   const allAdv=oa(advances).filter(a=>a.workerName===wdWorker.name);
   const monthAdv=allAdv.filter(a=>itemDate(a).startsWith(ms));
-  const totalAdv=allAdv.reduce((s,a)=>s+(+a.amount||0),0);
   const monthAdvTotal=monthAdv.reduce((s,a)=>s+(+a.amount||0),0);
 
-  const ds=+wdWorker.dailySalary||+wdWorker.salary||0;
-  const net=ds-totalAdv;
+  const monthAtt=oa(attendance).filter(a=>a.date&&a.date.startsWith(ms)&&a.workers&&a.workers.includes(wdWorker.name));
+  const dayCount=monthAtt.length;
 
-  document.getElementById('wd-salary').textContent=num(ds)+' ₪';
-  document.getElementById('wd-total-adv').textContent=num(totalAdv)+' ₪';
+  const ds=+wdWorker.dailySalary||+wdWorker.salary||0;
+  const earned=ds*dayCount;
+  const net=earned-monthAdvTotal;
+
+  document.getElementById('wd-salary').textContent=num(ds);
+  const daysEl=document.getElementById('wd-days');
+  if(daysEl) daysEl.textContent=dayCount;
+  const earnedEl=document.getElementById('wd-earned');
+  if(earnedEl) earnedEl.textContent=num(earned);
+  document.getElementById('wd-total-adv').textContent=num(monthAdvTotal);
+
   const netEl=document.getElementById('wd-net');
-  netEl.textContent=num(net)+' ₪';
+  netEl.textContent=num(net);
   netEl.style.color=net>=0?'var(--green2)':'var(--red2)';
-  document.getElementById('wd-adv-count').textContent=monthAdv.length+' سلفة · '+num(monthAdvTotal)+' ₪';
+
+  document.getElementById('wd-adv-count').textContent=monthAdv.length+' سلفة';
+  const attCountEl=document.getElementById('wd-att-count');
+  if(attCountEl) attCountEl.textContent=dayCount+' يوم';
+
+  // Render attendance days
+  const attEl=document.getElementById('wd-attendance-list');
+  if(attEl){
+    if(!monthAtt.length){
+      attEl.innerHTML='<div style="background:var(--surface);border:1px dashed var(--border2);border-radius:12px;padding:1rem;text-align:center;color:var(--text2);font-size:.82rem">لا توجد أيام دوام في '+AR_MONTHS[wdMonth]+'</div>';
+    } else {
+      const sortedAtt=monthAtt.sort((a,b)=>new Date(b.date)-new Date(a.date));
+      attEl.innerHTML=sortedAtt.map(a=>{
+        const d=new Date(a.date+'T12:00:00');
+        const dateLabel=d.toLocaleDateString('ar-SA',{weekday:'long',month:'long',day:'numeric'});
+        const others=a.workers.length-1;
+        return '<div class="li" style="margin-bottom:.4rem">'+
+          '<div class="li-ico green">✅</div>'+
+          '<div class="li-body">'+
+            '<div class="li-title">'+dateLabel+'</div>'+
+            '<div class="li-sub">حاضر · '+(others>0?'مع '+others+' عمال آخرين':'لوحده')+'</div>'+
+          '</div>'+
+          '<div style="font-family:\'Readex Pro\',sans-serif;font-weight:700;font-size:.85rem;color:var(--green2)">+'+num(ds)+' ₪</div>'+
+        '</div>';
+      }).join('');
+    }
+  }
 
   const el=document.getElementById('wd-advances-list');
   if(!monthAdv.length){
-    el.innerHTML='<div class="empty-state"><div class="ei">💵</div><p>لا توجد سلف في '+AR_MONTHS[wdMonth]+'</p></div>';
+    el.innerHTML='<div style="background:var(--surface);border:1px dashed var(--border2);border-radius:12px;padding:1rem;text-align:center;color:var(--text2);font-size:.82rem">لا توجد سلف في '+AR_MONTHS[wdMonth]+'</div>';
     return;
   }
-  // Sort by date desc
   const sorted=monthAdv.sort((a,b)=>new Date(itemDate(b))-new Date(itemDate(a)));
   el.innerHTML=sorted.map(a=>{
     const d=new Date(itemDate(a)+'T12:00:00');
     const dateLabel=d.toLocaleDateString('ar-SA',{weekday:'long',month:'long',day:'numeric'});
-    return `<div class="li" style="margin-bottom:.4rem">
-      <div class="li-ico gold">💵</div>
-      <div class="li-body">
-        <div class="li-title">${num(a.amount)} ₪</div>
-        <div class="li-sub">${dateLabel} · ${a.note||'—'} · ${a.by||''}</div>
-      </div>
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.3rem">
-        <span style="font-family:'Readex Pro',sans-serif;font-weight:700;font-size:.88rem;color:var(--red2)">-${num(a.amount)} ₪</span>
-        ${fmt(a)?'<span style="font-size:.62rem;color:var(--text3)">'+fmt(a)+'</span>':''}
-      </div>
-    </div>`;
+    return '<div class="li" style="margin-bottom:.4rem">'+
+      '<div class="li-ico gold">💵</div>'+
+      '<div class="li-body">'+
+        '<div class="li-title">'+num(a.amount)+' ₪</div>'+
+        '<div class="li-sub">'+dateLabel+' · '+(a.note||'—')+' · '+(a.by||'')+'</div>'+
+      '</div>'+
+      '<div style="font-family:\'Readex Pro\',sans-serif;font-weight:700;font-size:.88rem;color:var(--red2)">-'+num(a.amount)+' ₪</div>'+
+    '</div>';
   }).join('');
 }
 
-// ── USER MANAGEMENT ──
+
 function selectRole(role){
   document.getElementById('nu-role').value=role;
   document.getElementById('role-view-btn').classList.toggle('active',role==='viewer');
